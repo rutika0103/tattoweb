@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rutika Tattoo Studio</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="MediaQuery.css">
+  <script src="https://kit.fontawesome.com/7a6c6b42a6.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+
+  <header>
+    <a href="#" class="logo">
+      <span style="font-family: 'Tiro Devanagari Marathi', serif; font-size: 1.2em;">૨µƭเҡα</span> Tattoo Studio
+    </a>
+    <div class="menuToggle"></div>
+    <nav>
+      <ul>
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./about.html">About</a></li>
+        <li><a href="./list.html">Tattoos</a></li>
+        <li><a href="./services.html">Pricing</a></li>
+        <li><a href="./contact.html">Contact</a></li>
+        <li><a href="./login.html" id="NavNum">Admin</a></li>
+      </ul>
+    </nav>
+  </header>
+
+<section class="sectionFirst">
+  <div class="frontPage">
+    <div class="text-content">
+      <div class="main-heading" id="homepageHeadline" style="color:white; font-size: 2rem; font-weight: 200;">
+        Loading headline...
+      </div>
+      <p class="para" id="homepageIntroText">
+        Loading introduction...
+      </p>
+
+      <div class="btn">
+        <a href="about.html" class="btn">Know More</a>
+      </div>
+    </div>
+
+    <img id="homepageImage" src="" alt="Studio Image" class="homepage-image" />
+  </div>
+</section>
+
+
+  <!-- Footer Section -->
+  <div class="beforefooter">
+    <div class="box left-bx">
+      <div class="logo">
+        <span style="font-family: 'Tiro Devanagari Marathi', serif; font-size: 1.2em;">૨µƭเҡα</span> Tattoo Studio
+      </div>
+      <div class="bf-text">Quick Links</div>
+      <ul>
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./about.html">About</a></li>
+        <li><a href="./list.html">Tattoos</a></li>
+        <li><a href="./services.html">Pricing</a></li>
+        <li><a href="./contact.html">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Firebase Script (only if not already loaded globally) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-app.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDfllY5gqEQfdHtvpmbybZyzizKBic5u1s",
+    authDomain: "datt-9d8d4.firebaseapp.com",
+    projectId: "datt-9d8d4",
+    storageBucket: "datt-9d8d4.appspot.com",
+    messagingSenderId: "596907754953",
+    appId: "1:596907754953:web:34f836202bff4fbbf69418"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  async function loadHomepageIntro() {
+    const docRef = doc(db, "siteContent", "homepageIntro");
+    const docSnap = await getDoc(docRef);
+
+    const introPara = document.getElementById("homepageIntroText");
+    const headlineEl = document.getElementById("homepageHeadline");
+    const imageEl = document.getElementById("homepageImage");
+
+    if (docSnap.exists()) {
+      const data = docSnap.data();
+      headlineEl.textContent = data.headline || "Your Tattoo Is";
+      introPara.textContent = data.text || "Welcome to our tattoo studio.";
+
+      if (data.imageUrl) {
+        imageEl.src = data.imageUrl;
+        imageEl.style.display = "block";
+      } else {
+        imageEl.style.display = "none";
+      }
+    } else {
+      headlineEl.textContent = "Your Tattoo Is";
+      introPara.textContent = "Welcome to our tattoo studio.";
+      imageEl.style.display = "none";
+    }
+  }
+
+  loadHomepageIntro();
+</script>
+
+  <!-- Your other JS (e.g., menu toggle) -->
+  <script src="./js/script.js"></script>
+</body>
+
+</html>

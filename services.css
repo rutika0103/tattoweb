@@ -1,0 +1,167 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat&family=Open+Sans&family=Philosopher&family=Poppins:wght@300&display=swap');
+
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+
+}
+
+:root {
+    --font-01: 'Poppins', sans-serif;
+    --font-02: 'Philosopher', sans-serif;
+
+    /* Blue Color Theme */
+    --global-color-0: #007BFF;   /* Electric Blue */
+    --global-color-1: #00d1ff;   /* Cyan Glow */
+    --global-color-2: #0a0f2c;   /* Midnight Navy */
+    --global-color-3: #1c3b70;   /* Deep Steel Blue */
+    --global-color-4: #f0f4fa;   /* Mist Blue */
+    --global-color-5: #e6f0ff;   /* Ice Gray Blue */
+    --global-color-6: #131f44;   /* Deep Navy Accent */
+    --global-color-7: #3d5a80;   /* Slate Blue (optional) */
+
+
+}
+
+/* sectionFirst */
+
+.sectionFirst {
+    padding: 12rem 0% 15rem;
+}
+
+.sectionFirst::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 70%;
+    background-color: var(--global-color-2); 
+
+    z-index: -1;
+    opacity: .7;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.sectionFirst h1 {
+    text-align: center;
+    font-size: 5rem;
+    font-family: var(--font-02);
+}
+
+
+/* aboutServices */
+
+.aboutServices {
+    padding: 5rem 5%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    background: #ffffff;
+    color: var(--global-color-2);
+}
+
+.aboutServices .ser-litText {
+    font-size: 2.5rem;
+    font-weight: 600;
+    font-family: var(--font-02);
+    text-align: center;
+    color: var(--global-color-3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.aboutServices .ser-text {
+    text-align: center;
+    font-size: 1.2rem;
+    margin-bottom: 2.5rem;
+    color: var(--global-color-6);
+}
+
+.aboutServices .ser-box {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+}
+
+.aboutServices .ser-box .box {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--global-color-5);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+    transition: transform 0.4s ease;
+}
+
+.aboutServices .ser-box .box:hover {
+    transform: translateY(-10px);
+}
+
+.aboutServices .ser-box .box::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    background: var(--global-color-1);
+    z-index: 1;
+    opacity: 0.05;
+    transition: all .4s ease;
+    border-radius: 12px;
+}
+
+.aboutServices .ser-box .box:hover:after {
+    width: 0;
+}
+
+.aboutServices .ser-box .box .img {
+    display: none;
+}
+
+.aboutServices .ser-box .box .boxinfo {
+    padding: 1.5rem;
+    z-index: 2;
+}
+
+.aboutServices .ser-box .box .ser-name {
+    font-size: 1.8rem;
+    font-weight: 700;
+    font-family: var(--font-01);
+    color: var(--global-color-2);
+    margin-bottom: 0.8rem;
+}
+
+.aboutServices .ser-box .box .ser-discription {
+    font-family: var(--font-01);
+    font-size: 1.05rem;
+    color: var(--global-color-3);
+    line-height: 1.7;
+}
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #007BFF; /* Blue button */
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+}
+
+
+.center-container {
+    text-align: center;
+    margin-top: 20px; /* Optional: adds space from the top */
+}
+
+
+
+footer{
+    
+}

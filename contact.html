@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rutika Tattoo Studio</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="contact.css">
+    <link rel="stylesheet" href="MediaQuery.css">
+    <script src="https://kit.fontawesome.com/7a6c6b42a6.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <header>
+        <a href="#" class="logo">
+            <span style="font-family: 'Tiro Devanagari Marathi', serif; font-size: 1.2em;">૨µƭเҡα</span> Tattoo Studio
+        </a>
+        <div class="menuToggle"></div>
+        <nav>
+            <ul>
+                <li><a href="./index.html">Home</a></li>
+                <li><a href="./about.html">About</a></li>
+                <li><a href="./list.html">Tattoos</a></li>
+                <li><a href="./services.html">Pricing</a></li>
+                <li><a href="./contact.html">Contact</a></li>
+                <li><a href="./login.html" >Admin</a></li>
+            </ul>
+        </nav>
+    </header>
+     
+    <!-- Dynamic Contact Section -->
+    <section class="contactDetailsSection">
+        <div class="contactContainer">
+            <h2>Get in Touch</h2>
+            <p id="contactEmail">Email: Loading...</p>
+            <p id="contactPhone">Phone: Loading...</p>
+            <p id="contactAddress">Address: Loading...</p>
+            <div id="contactLinks">
+                <a id="instagramLink" href="#" target="_blank">Instagram</a>   
+                <a id="youtubeLink" href="#" target="_blank">YouTube</a>
+            </div>
+        </div>
+    </section>
+
+    <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-app.js";
+  import {
+    getFirestore,
+    doc,opi0/ug
+    getDoc.;
+  } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDfllY5gqEQfdHtvpmbybZyzizKBic5u1s",  
+    authDomain: "datt-9d8d4.firebaseapp.com",
+    projectId: "datt-9d8d4",
+    storageBucket: "datt-9d8d4.appspot.com",
+    messagingSenderId: "596907754953",
+    appId: "1:596907754953:web:34f836202bff4fbbf69418"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  async function loadContactDetails() {
+    try {
+      const docRef = doc(db, "contactDetails", "Rutika Studio");
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+
+        document.getElementById("contactEmail").textContent = `Email: ${data.email}`;
+        document.getElementById("contactPhone").textContent = `Phone: ${data.phone}`;
+        document.getElementById("contactAddress").textContent = `Address: ${data.address}`;
+        if (data.instagram) document.getElementById("instagramLink").href = data.instagram;
+        if (data.youtube) document.getElementById("youtubeLink").href = data.youtube;
+      } else {
+        console.warn("No contact info found.");
+      }
+    } catch (err) {
+      console.error("Error loading contact info:", err);
+    }
+  } 
+
+  loadContactDetails();
+</script>
+
+
+
+
+</body>
+
+</html>

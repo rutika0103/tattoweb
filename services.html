@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siddhi Tattoo Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="services.css">
+  <link rel="stylesheet" href="MediaQuery.css">
+ 
+</head>
+
+<body>
+  <header>
+    <a href="#" class="logo">
+      <span style="font-family: 'Tiro Devanagari Marathi', serif; font-size: 1.2em;">૨µƭเҡα</span> Tattoo Studio
+    </a>
+    <div class="menuToggle"></div>
+    <nav>
+      <ul>
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./about.html">About</a></li>
+        <li><a href="./list.html">Tattoos</a></li>
+        <li><a href="./services.html">Pricing</a></li>
+        <li><a href="./contact.html">Contact</a></li>
+        <li><a href="./login.html" id="NavNum">Admin</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="sectionFirst">
+    <h1>Pricing</h1>
+ <br>
+
+ <div >
+  <a href="Cus.html" class="btn">Customize Booking</a>
+</div>
+  </section>
+
+  <section class="aboutServices">
+    <div class="ser-box" id="servicesContainer">
+      <!-- Pricing cards will be injected here from Firebase -->
+    </div>
+  </section>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-app.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDfllY5gqEQfdHtvpmbybZyzizKBic5u1s",
+    authDomain: "datt-9d8d4.firebaseapp.com",
+    projectId: "datt-9d8d4",
+    storageBucket: "datt-9d8d4.appspot.com",
+    messagingSenderId: "596907754953",
+    appId: "1:596907754953:web:34f836202bff4fbbf69418"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  async function loadServices() {
+    const servicesContainer = document.querySelector(".ser-box");
+    servicesContainer.innerHTML = ""; // Clear existing hardcoded HTML
+
+    const snapshot = await getDocs(collection(db, "services"));
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      const box = document.createElement("div");
+      box.className = "box";
+      box.innerHTML = `
+        <div class="boxinfo">
+          <div class="ser-name">${data.name}</div>
+          <p class="ser-discription">
+            ${data.description}
+            <br><strong>Price:</strong> ${data.price}
+          </p>
+        </div>
+      `;
+      servicesContainer.appendChild(box);
+    });
+  }
+
+  loadServices();
+</script>
+
+</body>
+
+</html>

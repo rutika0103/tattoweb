@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tattoos</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link rel="stylesheet" href="list.css" />
+  <style>
+    .box img {
+      width: 100%;
+      height: auto;
+      max-height: 300px;
+      object-fit: cover;
+    }
+
+    .tattoo-desc {
+      margin: 10px 0;
+      font-size: 1em;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .button-group button {
+      padding: 6px 12px;
+      background-color: #000;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .button-group button:hover {
+      background-color: #444;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="logo">
+    <span style="font-family: 'Tiro Devanagari Marathi', serif; font-size: 1.2em;">૨µƭเҡα</span> Tattoo Studio
+  </a>
+  <div class="menuToggle"></div>
+  <nav>
+    <ul>
+      <li><a href="./index.html">Home</a></li>
+      <li><a href="./about.html">About</a></li>
+      <li><a href="./list.html">Tattoos</a></li>
+      <li><a href="./services.html">Pricing</a></li>
+      <li><a href="./contact.html">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="shop" id="shop">
+  <h1 class="heading">Our <span>Tattoos</span></h1>
+  <div class="box-container" id="product-list"></div>
+</section>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    getDocs
+  } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDfllY5gqEQfdHtvpmbybZyzizKBic5u1s",
+    authDomain: "datt-9d8d4.firebaseapp.com",
+    projectId: "datt-9d8d4",
+    storageBucket: "datt-9d8d4.appspot.com",
+    messagingSenderId: "596907754953",
+    appId: "1:596907754953:web:34f836202bff4fbbf69418"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const productList = document.getElementById("product-list");
+
+  async function loadTattoos() {
+    try {
+      const snapshot = await getDocs(collection(db, "portfolioImages"));
+      snapshot.forEach(doc => {
+        const tattoo = doc.data();
+        const tattooId = doc.id;
+
+        const box = document.createElement("div");
+        box.classList.add("box");
+
+        box.innerHTML = `
+          <img src="${tattoo.imageUrl}" alt="Tattoo Image" onerror="this.src='fallback.jpg'" />
+          <p class="tattoo-desc">${tattoo.description}</p>
+          <div class="button-group">
+            <button class="book-btn" data-desc="${tattoo.description}">Book Now</button>
+            <button class="review-btn" data-id="${tattooId}" data-desc="${tattoo.description}">Leave Review</button>
+            <button class="see-reviews-btn" data-id="${tattooId}">See Reviews</button>
+          </div>
+        `;
+
+        productList.appendChild(box);
+      });
+
+      attachListeners(); // Attach button listeners after loading
+    } catch (error) {
+      console.error("Error loading tattoos:", error);
+      productList.innerHTML = "<p style='color:red;'>Failed to load tattoos. Please try again later.</p>";
+    }
+  }
+
+  function attachListeners() {
+    // Book Now button
+    document.querySelectorAll(".book-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const desc = e.target.dataset.desc;
+        sessionStorage.setItem("tattooDesc", desc);
+        window.location.href = "appointment.html";
+      });
+    });
+
+    // Leave Review button
+    document.querySelectorAll(".review-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const tattooId = e.target.dataset.id;
+        const desc = e.target.dataset.desc;
+        sessionStorage.setItem("tattooId", tattooId);
+        sessionStorage.setItem("tattooDesc", desc);
+        window.location.href = "review.html";
+      });
+    });
+
+    // See Reviews button
+    document.querySelectorAll(".see-reviews-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const tattooId = e.target.dataset.id;
+        sessionStorage.setItem("tattooId", tattooId);
+        window.location.href = "reviews.html";
+      });
+    });
+  }
+
+  loadTattoos();
+</script>
+
+</body>
+</html>

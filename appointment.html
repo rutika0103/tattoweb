@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book Appointment</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
+
+  <style>
+    body, html {
+      height: 100%;
+      margin: 0;
+      font-family: var(--font-01);
+    }
+.booking-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  position: relative;
+  background-color: var(--global-color-2); /* Dark background */
+  z-index: 1;
+}
+
+   
+
+    .booking-page::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: var(--global-color-2);
+      opacity: 0.7;
+      z-index: 1;
+    }
+
+    .booking-wrapper {
+      position: relative;
+      z-index: 2;
+      background-color: var(--global-color-4);
+      padding: 2.5rem;
+      border-radius: 10px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .booking-wrapper h2 {
+      text-align: center;
+      color: var(--global-color-2);
+      margin-bottom: 1.5rem;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 2rem;
+      color: var(--global-color-0);
+      cursor: pointer;
+    }
+
+    #appointmentForm label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: 600;
+      color: var(--global-color-2);
+    }
+
+    #appointmentForm input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 0.3rem;
+      border: 1px solid var(--global-color-3);
+      border-radius: 5px;
+    }
+
+    #appointmentForm button {
+      margin-top: 1.5rem;
+      width: 100%;
+      padding: 12px;
+      background-color: var(--global-color-0);
+      color: var(--global-color-4);
+      border: none;
+      border-radius: 5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="booking-page">
+    <div class="booking-wrapper">
+      <span class="close-btn" onclick="window.location.href='index.html'">&times;</span>
+      <h2>Book Your Appointment</h2>
+      <form id="appointmentForm">
+        <label for="name">Name:</label>
+        <input type="text" id="name" required>
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" required>
+
+        <label for="date">Date:</label>
+        <input type="date" id="date" required>
+
+        <label for="timeFrom">From:</label>
+        <input type="time" id="timeFrom" min="10:00" max="19:00" required>
+
+        <label for="timeTo">To:</label>
+        <input type="time" id="timeTo" min="10:30" max="19:30" required>
+
+        <label for="tattooDesc">Tattoo Description:</label>
+        <input type="text" id="tattooDesc" name="tattooDesc" readonly>
+
+        <button type="submit">Submit</button>
+      </form>
+    </div>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    query,
+    where,
+    getDocs,
+    addDoc
+  } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
+  import {
+    getAuth,
+    signInAnonymously
+  } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDfllY5gqEQfdHtvpmbybZyzizKBic5u1s",
+    authDomain: "datt-9d8d4.firebaseapp.com",
+    projectId: "datt-9d8d4",
+    storageBucket: "datt-9d8d4.appspot.com",
+    messagingSenderId: "596907754953",
+    appId: "1:596907754953:web:34f836202bff4fbbf69418"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth();
+
+  signInAnonymously(auth).catch(error => {
+    console.error("Anonymous sign-in failed:", error);
+  });
+
+  // Disable past date selection
+  const today = new Date().toISOString().split("T")[0];
+  document.getElementById("date").min = today;
+
+  // Load tattoo description from sessionStorage
+  const storedTattoo = sessionStorage.getItem("tattooDesc");
+  document.getElementById("tattooDesc").value = storedTattoo || "Not provided";
+
+  const form = document.getElementById("appointmentForm");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = form.name.value.trim();
+    const email = form.email.value.trim();
+    const date = form.date.value;
+    const timeFrom = form.timeFrom.value;
+    const timeTo = form.timeTo.value;
+    const tattooDesc = document.getElementById("tattooDesc").value;
+
+    const now = new Date();
+    const selectedDateTimeFrom = new Date(`${date}T${timeFrom}`);
+    const selectedDateTimeTo = new Date(`${date}T${timeTo}`);
+
+    // Validation
+    if (selectedDateTimeFrom < now) {
+      alert("Cannot book for a past time.");
+      return;
+    }
+
+    if (selectedDateTimeTo <= selectedDateTimeFrom) {
+      alert("End time must be after start time.");
+      return;
+    }
+
+    try {
+      const appointmentsRef = collection(db, "appointments");
+      const q = query(
+        appointmentsRef,
+        where("date", "==", date),
+        where("timeFrom", "==", timeFrom),
+        where("timeTo", "==", timeTo)
+      );
+
+      const existing = await getDocs(q);
+      if (!existing.empty) {
+        alert("An appointment already exists for this time. Please choose a different time.");
+        return;
+      }
+
+      await addDoc(appointmentsRef, {
+        name,
+        email,
+        date,
+        timeFrom,
+        timeTo,
+        tattooDesc,
+        status: "pending",
+        createdAt: new Date()
+      });
+
+      alert("Appointment booked successfully!");
+      sessionStorage.removeItem("tattooDesc");
+      form.reset();
+    } catch (error) {
+      console.error("Error booking appointment:", error);
+      alert("Something went wrong while booking. Try again.");
+    }
+  });
+</script>
+</body>
+</html>

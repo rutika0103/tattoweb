@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel</title>
+  <style>
+    body {
+      background-color: #fff8f0;
+      font-family: Arial, sans-serif;
+    }
+    .tabBtn {
+      background-color: lightblue;
+      border: none;
+      padding: 10px 15px;
+      margin: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 4px;
+    }
+    .tabBtn:hover {
+      background-color: #87ceeb;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Admin Panel</h1>
+
+<!-- Buttons for Each Section -->
+<div style="margin-bottom:20px;">
+  <button class="tabBtn" onclick="showSection('tattooSection')">Tattoos</button>
+  <button class="tabBtn" onclick="showSection('appointmentsSection')">Appointments</button>
+  <button class="tabBtn" onclick="showSection('aboutSection')">About Us</button>
+  <button class="tabBtn" onclick="showSection('contactSection')">Contact</button>
+  <button class="tabBtn" onclick="showSection('homepageSection')">Homepage Intro</button>
+  <button class="tabBtn" onclick="showSection('pricingSection')">Pricing</button>
+</div>
+
+<!-- Sections Start -->
+<div id="tattooSection" style="display:none;">
+  <h2>Upload Portfolio Image</h2>
+  <form id="uploadForm">
+    <input type="file" id="imageInput" required>
+    <textarea id="description" placeholder="Image description..." required></textarea>
+    <button type="submit">Upload</button>
+  </form>
+  <p id="uploadStatus"></p>
+  <h2>Uploaded Tattoos</h2>
+  <table border="1" id="tattoosTable">
+    <thead>
+      <tr><th>Image</th><th>Description</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="tattoosBody"></tbody>
+  </table>
+</div>
+
+<div id="appointmentsSection" style="display:none;">
+  <h2>Appointments</h2>
+  <table border="1" id="appointmentsTable">
+    <thead>
+      <tr><th>Name</th><th>Email</th><th>Date</th><th>From</th><th>To</th><th>Description</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="appointmentsBody"></tbody>
+  </table>
+</div>
+
+<div id="aboutSection" style="display:none;">
+  <h2>Edit About Us</h2>
+  <form id="aboutUsForm">
+    <input type="file" id="aboutImageInput">
+    <textarea id="aboutText" placeholder="Enter About Us text..." required></textarea>
+    <button type="submit">Save About Us</button>
+  </form>
+  <img id="currentAboutImage" src="" alt="Current Image" style="max-width: 200px; display:none;">
+  <p id="aboutStatus"></p>
+  <button id="deleteAboutBtn">Delete About Us Content</button>
+</div>
+
+<div id="contactSection" style="display:none;">
+  <h2>Edit Contact Details</h2>
+  <form id="contactForm">
+    <input type="email" id="emailInput" placeholder="Email" required>
+    <input type="tel" id="phoneInput" placeholder="Phone" required>
+    <input type="text" id="addressInput" placeholder="Address" required>
+    <input type="url" id="instagramInput" placeholder="Instagram URL">
+    <input type="url" id="youtubeInput" placeholder="YouTube URL">
+    <button type="submit">Save Contact Info</button>
+  </form>
+  <p id="contactStatus"></p>
+</div>
+
+<div id="homepageSection" style="display:none;">
+  <h2>Edit Homepage Intro</h2>
+  <form id="homepageIntroForm">
+    <input type="text" id="homepageHeadline" placeholder="Headline" required>
+    <textarea id="homepageIntroText" placeholder="Intro paragraph..." required></textarea>
+    <button type="submit">Save Homepage Intro</button>
+  </form>
+  <p id="homepageIntroStatus"></p>
+  <h2>Upload Homepage Image</h2>
+  <form id="homepageImageForm">
+    <input type="file" id="homepageImageInput" required>
+    <button type="submit">Upload Image</button>
+  </form>
+  <img id="currentHomepageImage" src="" alt="Homepage Image" style="max-width:200px; display:none;">
+  <p id="homepageImageStatus"></p>
+  <button id="deleteHomepageImageBtn">Delete Homepage Image</button>
+</div>
+
+<div id="pricingSection" style="display:none;">
+  <h2>Add New Pricing</h2>
+  <form id="pricingForm">
+    <input type="text" id="pricingName" placeholder="Name" required>
+    <textarea id="pricingDesc" placeholder="Description..." required></textarea>
+    <input type="text" id="pricingPrice" placeholder="Price Range" required>
+    <button type="submit">Save Pricing</button>
+  </form>
+  <p id="pricingStatus"></p>
+  <h3>Existing Pricings</h3>
+  <table border="1" id="pricingTable">
+    <thead>
+      <tr><th>Name</th><th>Description</th><th>Price</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="pricingBody"></tbody>
+  </table>
+</div>
+
+<button id="logoutBtn">Logout</button>
+
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-app.js";
+    import {
+      getFirestore, collection, getDocs, doc, setDoc, getDoc, addDoc,
+      deleteDoc, updateDoc
+    } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
+    import {
+      getAuth, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfllY5gqEQfdHtvpmbybZyzizKBic5u1s",
+      authDomain: "datt-9d8d4.firebaseapp.com",
+      projectId: "datt-9d8d4",
+      storageBucket: "datt-9d8d4.appspot.com",
+      messagingSenderId: "596907754953",
+      appId: "1:596907754953:web:34f836202bff4fbbf69418"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const uploadStatus = document.getElementById("uploadStatus");
+    const aboutStatus = document.getElementById("aboutStatus");
+    const contactStatus = document.getElementById("contactStatus");
+    const tattoosBody = document.getElementById("tattoosBody");
+    const appointmentsBody = document.getElementById("appointmentsBody");
+    const currentAboutImage = document.getElementById("currentAboutImage");
+    const pricingBody = document.getElementById("pricingBody");
+    const pricingStatus = document.getElementById("pricingStatus");
+
+
+    // ✅ Load Tattoos
+    async function loadTattoos() {
+      const snapshot = await getDocs(collection(db, "portfolioImages"));
+      tattoosBody.innerHTML = "";
+      snapshot.forEach(docSnap => {
+        const data = docSnap.data();
+        const docId = docSnap.id;
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td><img src="${data.imageUrl}" width="100" /></td>
+          <td>${data.description}</td>
+          <td><button onclick="deleteTattoo('${docId}')">Delete</button></td>
+        `;
+        tattoosBody.appendChild(row);
+      });
+    }
+
+    window.deleteTattoo = async function (id) {
+      if (confirm("Delete this tattoo?")) {
+        await deleteDoc(doc(db, "portfolioImages", id));
+        alert("Deleted");
+        loadTattoos();
+      }
+    };
+
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = document.getElementById("imageInput").files[0];
+      const description = document.getElementById("description").value.trim();
+      if (!file || !description) {
+        uploadStatus.textContent = "Select image and description";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("image", file);
+      try {
+        const res = await fetch("https://api.imgbb.com/1/upload?key=877c8aa5f37bba7dae61e54263335808", {
+          method: "POST", body: formData
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error("Image upload failed");
+
+        const imageUrl = data.data.url;
+        await addDoc(collection(db, "portfolioImages"), {
+          imageUrl, description, uploadedAt: new Date()
+        });
+        uploadStatus.textContent = "Uploaded successfully!";
+        document.getElementById("uploadForm").reset();
+        loadTattoos();
+      } catch (err) {
+        console.error(err);
+        uploadStatus.textContent = "Upload failed.";
+      }
+    });
+
+    // ✅ Appointments
+    async function loadAppointments() {
+      const snapshot = await getDocs(collection(db, "appointments"));
+      appointmentsBody.innerHTML = "";
+      snapshot.forEach(docSnap => {
+        const data = docSnap.data();
+        const docId = docSnap.id;
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${data.name}</td>
+          <td>${data.email}</td>
+          <td>${data.date}</td>
+          <td>${data.timeFrom}</td>
+          <td>${data.timeTo}</td>
+         <td>${data.tattooDesc || "N/A"}</td>
+
+          <td id="status-${docId}">${data.status}</td>
+          <td>
+            <button onclick="confirmAppointment('${docId}')">Confirm</button>
+            <button onclick="rejectAppointment('${docId}')">Reject</button>
+          </td>
+        `;
+        appointmentsBody.appendChild(row);
+      });
+    }
+
+    window.confirmAppointment = async function (id) {
+      await updateDoc(doc(db, "appointments", id), { status: "confirmed" });
+      document.getElementById(`status-${id}`).textContent = "confirmed";
+    };
+    window.rejectAppointment = async function (id) {
+      await updateDoc(doc(db, "appointments", id), { status: "rejected" });
+      document.getElementById(`status-${id}`).textContent = "rejected";
+    };
+
+    // ✅ About Us
+    async function loadAboutUsContent() {
+      const docRef = doc(db, "siteContent", "aboutUs");
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        document.getElementById("aboutText").value = data.text || "";
+        if (data.imageUrl) {
+          currentAboutImage.src = data.imageUrl;
+          currentAboutImage.style.display = "block";
+        }
+      }
+    }
+
+    document.getElementById("aboutUsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = document.getElementById("aboutImageInput").files[0];
+      const text = document.getElementById("aboutText").value.trim();
+      if (!text) {
+        aboutStatus.textContent = "Please enter text.";
+        return;
+      }
+
+      let imageUrl = currentAboutImage.src || "";
+      if (file) {
+        const formData = new FormData();
+        formData.append("image", file);
+        try {
+          const res = await fetch("https://api.imgbb.com/1/upload?key=877c8aa5f37bba7dae61e54263335808", {
+            method: "POST", body: formData
+          });
+          const data = await res.json();
+          if (!data.success) throw new Error("ImgBB failed");
+          imageUrl = data.data.url;
+        } catch (err) {
+          console.error(err);
+          aboutStatus.textContent = "Image upload failed.";
+          return;
+        }
+      }
+
+      await setDoc(doc(db, "siteContent", "aboutUs"), {
+        text, imageUrl, updatedAt: new Date()
+      });
+      aboutStatus.textContent = "Saved!";
+      currentAboutImage.src = imageUrl;
+      currentAboutImage.style.display = "block";
+    });
+
+    document.getElementById("deleteAboutBtn").addEventListener("click", async () => {
+      if (confirm("Delete About Us content?")) {
+        await deleteDoc(doc(db, "siteContent", "aboutUs"));
+        document.getElementById("aboutText").value = "";
+        currentAboutImage.style.display = "none";
+        aboutStatus.textContent = "Deleted.";
+      }
+    });
+
+    // ✅ Contact Info
+    async function loadContactInfo() {
+      const docRef = doc(db, "contactDetails", "Rutika Studio");
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        document.getElementById("emailInput").value = data.email || "";
+        document.getElementById("phoneInput").value = data.phone || "";
+        document.getElementById("addressInput").value = data.address || "";
+        document.getElementById("instagramInput").value = data.instagram || "";
+        document.getElementById("youtubeInput").value = data.youtube || "";
+      }
+    }
+
+    document.getElementById("contactForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
+      const phone = document.getElementById("phoneInput").value.trim();
+      const address = document.getElementById("addressInput").value.trim();
+      const instagram = document.getElementById("instagramInput").value.trim();
+      const youtube = document.getElementById("youtubeInput").value.trim();
+
+      await setDoc(doc(db, "contactDetails", "siddhiStudio"), {
+        email, phone, address, instagram, youtube
+      });
+      contactStatus.textContent = "Contact info saved!";
+    });
+async function loadPricingList() {
+  const snapshot = await getDocs(collection(db, "services"));
+  pricingBody.innerHTML = "";
+
+  snapshot.forEach(docSnap => {
+    const data = docSnap.data();
+    const docId = docSnap.id;
+
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${data.name}</td>
+      <td>${data.description}</td>
+      <td>${data.price}</td>
+      <td><button onclick="deletePricing('${docId}')">Delete</button></td>
+    `;
+    pricingBody.appendChild(row);
+  });
+}
+
+window.deletePricing = async function (id) {
+  if (confirm("Delete this pricing?")) {
+    await deleteDoc(doc(db, "services", id));
+    alert("Deleted successfully");
+    loadPricingList();
+  }
+};
+
+
+document.getElementById("pricingForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = document.getElementById("pricingName").value.trim();
+  const description = document.getElementById("pricingDesc").value.trim();
+  const price = document.getElementById("pricingPrice").value.trim();
+
+  if (!name || !description || !price) {
+    pricingStatus.textContent = "Please fill all fields.";
+    return;
+  }
+
+  try {
+    await addDoc(collection(db, "services"), {
+      name,
+      description,
+      price,
+      createdAt: new Date()
+    });
+    pricingStatus.textContent = "Pricing saved!";
+    document.getElementById("pricingForm").reset();
+    loadPricingList();
+  } catch (err) {
+    console.error(err);
+    pricingStatus.textContent = "Error saving pricing.";
+  }
+});
+
+  async function loadHomepageIntro() {
+  const docRef = doc(db, "siteContent", "homepageIntro");
+  const docSnap = await getDoc(docRef);
+  if (docSnap.exists()) {
+    const data = docSnap.data();
+    document.getElementById("homepageHeadline").value = data.headline || "";
+    document.getElementById("homepageIntroText").value = data.text || "";
+  }
+}
+
+document.getElementById("homepageIntroForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const headline = document.getElementById("homepageHeadline").value.trim();
+  const text = document.getElementById("homepageIntroText").value.trim();
+
+  if (!headline || !text) {
+    document.getElementById("homepageIntroStatus").textContent = "Please fill out both fields.";
+    return;
+  }
+
+  await setDoc(doc(db, "siteContent", "homepageIntro"), {
+    headline,
+    text,
+    updatedAt: new Date()
+  });
+  document.getElementById("homepageIntroStatus").textContent = "Homepage intro updated!";
+});
+ async function loadHomepageImage() {
+  const docRef = doc(db, "siteContent", "homepageIntro");
+  const docSnap = await getDoc(docRef);
+  if (docSnap.exists()) {
+    const data = docSnap.data();
+    if (data.imageUrl) {
+      document.getElementById("currentHomepageImage").src = data.imageUrl;
+      document.getElementById("currentHomepageImage").style.display = "block";
+    }
+  }
+}
+
+document.getElementById("homepageImageForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const file = document.getElementById("homepageImageInput").files[0];
+  if (!file) {
+    document.getElementById("homepageImageStatus").textContent = "Please select an image.";
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("image", file);
+  try {
+    const res = await fetch("https://api.imgbb.com/1/upload?key=877c8aa5f37bba7dae61e54263335808", {
+      method: "POST", body: formData
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error("Upload failed");
+
+    const imageUrl = data.data.url;
+
+    await setDoc(doc(db, "siteContent", "homepageIntro"), {
+      imageUrl,
+    }, { merge: true });
+
+    document.getElementById("currentHomepageImage").src = imageUrl;
+    document.getElementById("currentHomepageImage").style.display = "block";
+    document.getElementById("homepageImageStatus").textContent = "Image uploaded!";
+  } catch (err) {
+    console.error(err);
+    document.getElementById("homepageImageStatus").textContent = "Upload failed.";
+  }
+});
+
+document.getElementById("deleteHomepageImageBtn").addEventListener("click", async () => {
+  if (confirm("Delete homepage image?")) {
+    await setDoc(doc(db, "siteContent", "homepageIntro"), {
+      imageUrl: "",
+    }, { merge: true });
+    document.getElementById("currentHomepageImage").style.display = "none";
+    document.getElementById("homepageImageStatus").textContent = "Image deleted.";
+  }
+});
+
+
+
+    // ✅ Auth Check
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loadTattoos();
+        loadAppointments();
+        loadAboutUsContent();
+        loadContactInfo();
+        loadPricingList();
+        loadHomepageIntro(); 
+       loadHomepageImage();
+      } else {
+        alert("Please login first");
+        window.location.href = "login.html";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      alert("Logged out.");
+      window.location.href = "login.html";
+    });
+
+</script>
+
+<!-- Password Protection Logic -->
+<script>
+  const sectionPasswords = {
+    tattooSection: "tattoo123",
+    appointmentsSection: "appoint123",
+    aboutSection: "about123",
+    contactSection: "contact123", 
+    homepageSection: "home123",
+    pricingSection: "price123"
+  };
+   
+  function showSection(sectionId) {
+    const entered = prompt("Enter password for this section:");
+    if (entered === sectionPasswords[sectionId]) {
+      document.querySelectorAll('div[id$="Section"]').forEach(div => {
+        div.style.display = "none";
+      });   
+      document.getElementById(sectionId).style.display = "block";
+    } else {
+      alert("Incorrect password.");
+      
+    }
+  }
+</script>
+
+</body>
+</html>
+
